@@ -1,0 +1,226 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Classic Spider-Man Comic Cover Light Theme — Crisp, Balanced, High Contrast */
+  --bg-canvas: #f4f1ea;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #ebe6dc;
+  --border-ink: #18181b;
+  --shadow-ink: #18181b;
+  --dot-color: rgba(230, 36, 41, 0.12);
+  --text-ink: #111114;
+  --text-ink-soft: #524b47;
+  --text-accent: #1d4ed8;
+  --status-safe: #15803d;
+  --status-warn: #b45309;
+  --status-risk: #c81e23;
+  --web-primary: rgba(24, 24, 27, 0.16);
+  --web-thread: rgba(24, 24, 27, 0.2);
+  --web-burst: rgba(230, 36, 41, 0.22);
+  --glitch-1: rgba(230, 36, 41, 0.35);
+  --glitch-2: rgba(29, 78, 216, 0.32);
+  --glitch-3: rgba(24, 24, 27, 0.22);
+  --glitch-4: rgba(230, 36, 41, 0.25);
+  --top-bar-end: #1d4ed8;
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark Mode — True Obsidian Black + Spider-Red + Crisp Glitch Pop (ZERO Navy Blue) */
+  --bg-canvas: #060608;
+  --bg-surface: rgba(17, 15, 18, 0.9);
+  --bg-surface-muted: rgba(29, 24, 28, 0.92);
+  --border-ink: #47252b;
+  --shadow-ink: #000000;
+  --dot-color: rgba(230, 36, 41, 0.17);
+  --text-ink: #f7f7f5;
+  --text-ink-soft: #b8aea9;
+  --text-accent: #60a5fa;
+  --status-safe: #22c55e;
+  --status-warn: #facc15;
+  --status-risk: #ff3b40;
+  --web-primary: rgba(230, 36, 41, 0.36);
+  --web-thread: rgba(255, 255, 255, 0.22);
+  --web-burst: rgba(230, 36, 41, 0.28);
+  --glitch-1: rgba(0, 240, 255, 0.65);
+  --glitch-2: rgba(255, 42, 133, 0.7);
+  --glitch-3: rgba(34, 255, 75, 0.72);
+  --glitch-4: rgba(250, 204, 21, 0.65);
+  --top-bar-end: rgba(0, 240, 255, 0.8);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-ink);
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--text-accent);
+    touch-action: manipulation;
+  }
+
+  select,
+  select option {
+    background-color: #1d181c;
+    color: #f7f7f5;
+  }
+
+  :root:not(.dark) select,
+  :root:not(.dark) select option {
+    background-color: #ebe6dc;
+    color: #111114;
+  }
+
+  h1,
+  h2,
+  h3 {
+    scroll-margin-top: 5rem;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline: 2.5px solid #facc15;
+    outline-offset: 2px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Spider-Verse Atmosphere */
+.spider-glow-red {
+  background: radial-gradient(circle, rgba(230, 36, 41, 0.28) 0%, rgba(160, 14, 24, 0.08) 45%, transparent 70%);
+}
+
+.spider-glow-right {
+  background: radial-gradient(circle, rgba(230, 36, 41, 0.2) 0%, rgba(255, 42, 133, 0.1) 42%, transparent 70%);
+}
+
+:root:not(.dark) .spider-glow-red {
+  background: radial-gradient(circle, rgba(230, 36, 41, 0.13) 0%, transparent 70%);
+}
+
+:root:not(.dark) .spider-glow-right {
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.08) 0%, transparent 70%);
+}
+
+/* Vignetted Ben-Day comic halftone dots */
+.spider-mesh-vignette {
+  background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.3px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 32%, #000 100%);
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 32%, #000 100%);
+}
+
+.spider-web-primary {
+  color: var(--web-primary);
+}
+
+/* Right-flank HD spider — crisp glowing hero in dark mode; cleanly hidden in light mode to avoid inverted JPEG box */
+.spider-hd-floating {
+  display: none;
+}
+
+.dark .spider-hd-floating {
+  display: block;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+  filter: contrast(1.42) brightness(0.92) saturate(1.18);
+  -webkit-mask-image: radial-gradient(ellipse 46% 38% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 38% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* Subtle Spider-Verse chromatic headline pop */
+.spider-title-pop {
+  text-shadow: -2px 0 0 rgba(230, 36, 41, 0.8), 2px 0 0 rgba(0, 240, 255, 0.55);
+}
+
+:root:not(.dark) .spider-title-pop {
+  text-shadow: -1.5px 0 0 rgba(230, 36, 41, 0.35), 1.5px 0 0 rgba(29, 78, 216, 0.25);
+}
+
+/* Crisp Neo-Brutalist Spider-Man Comic Cards */
+.comic-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+  backdrop-filter: blur(8px);
+}
+
+.comic-card-red {
+  background-color: var(--bg-surface);
+  border: 2.5px solid #e62429;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0px #e62429;
+  backdrop-filter: blur(8px);
+}
+
+.comic-card-blue {
+  background-color: var(--bg-surface);
+  border: 2px solid #2563eb;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0px #2563eb;
+  backdrop-filter: blur(8px);
+}
+
+.comic-card-gold {
+  background-color: var(--bg-surface);
+  border: 2px solid #ca8a04;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0px #ca8a04;
+  backdrop-filter: blur(8px);
+}
+
+.dark .comic-card-gold {
+  border-color: #eab308;
+  box-shadow: 4px 4px 0px #eab308;
+}
+
+.comic-press {
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+}
+
+.comic-press:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5px 5px 0px var(--shadow-ink);
+}
+
+.comic-press:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

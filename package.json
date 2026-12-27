@@ -1,0 +1,24 @@
+{
+  "name": "bench-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bench — Personal Student OS (MERN PWA on Vercel + MongoDB Atlas Mumbai)",
+  "scripts": {
+    "dev:api": "node server/src/dev.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "build:client": "npm --prefix client run build",
+    "test:unit": "node --test server/tests/*.test.js",
+    "install:client": "npm --prefix client install"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "zod": "^3.24.1"
+  }
+}

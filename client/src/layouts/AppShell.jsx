@@ -35,7 +35,6 @@ const MOBILE_NAV = [
   NAV_ITEMS[0],
   NAV_ITEMS[1],
   NAV_ITEMS[2],
-  NAV_ITEMS[3],
   NAV_ITEMS[5],
 ];
 
@@ -249,7 +248,7 @@ export function AppShell({ activeTab, onChangeTab, children }) {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t-2 border-border bg-surface safe-pb lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t-2 border-border bg-surface safe-pb lg:hidden"
       >
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;

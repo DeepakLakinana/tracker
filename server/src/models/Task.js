@@ -14,6 +14,7 @@ const taskSchema = new mongoose.Schema(
     energy: { type: String, enum: ['quick', 'deep'], default: 'quick' },
     priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
     dueDate: { type: String, default: null },
+    originalDueDate: { type: String, default: null },
     ieeeTag: { type: String, enum: [null, 'Quick', 'Event Crunch'], default: null },
   },
   { timestamps: true }

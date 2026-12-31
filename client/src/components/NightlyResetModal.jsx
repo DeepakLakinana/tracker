@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { MoonStar } from 'lucide-react';
+import { ExternalLink, MoonStar } from 'lucide-react';
 import { Button, Modal } from './ui.jsx';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { addDaysDateOnly, formatShortDate } from '../utils/istDate.js';
+
+const TRACKER_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/12VbNLi5VT_e-xigF1yJqcFh2-CsBUA6UvwtNOxSpqZQ/edit?usp=drivesdk';
 
 export function NightlyResetModal({ open, onClose }) {
   const { data, todayIST, upsertRecord, updateSettings } = useAppData();
@@ -104,6 +107,16 @@ export function NightlyResetModal({ open, onClose }) {
             className="w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-sm text-ink placeholder:text-ink-soft/65"
           />
         </label>
+
+        <a
+          href={TRACKER_SHEET_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border-2 border-[#2563EB] bg-surface-muted px-3.5 py-2.5 text-sm font-bold text-accent comic-press hover:opacity-90"
+        >
+          <span>Open 2027 Tracker Sheet</span>
+          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </a>
 
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>

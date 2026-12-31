@@ -30,13 +30,20 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
 
     for (const t of data.tasks || []) {
       const completedDate = toISTDate(t.completedAt);
-      const assignedDate = t.dueDate || t.topThreeDate || completedDate;
-      if (!assignedDate || !/^\d{4}-\d{2}-\d{2}$/.test(assignedDate)) continue;
-
-      const bucket = ensure(assignedDate);
-      bucket.total += 1;
-      if (t.completedAt) {
-        bucket.done += 1;
+      // Use originalDueDate so rolling an overdue task to today keeps the missed day on the calendar.
+      const assignedDate = t.originalDueDate || t.dueDate || t.topThreeDate || completedDate;
+      if (assignedDate && /^\d{4}-\d{2}-\d{2}$/.test(assignedDate)) {
+        const bucket = ensure(assignedDate);
+        bucket.total += 1;
+        if (t.completedAt && (!completedDate || completedDate === assignedDate)) {
+          bucket.done += 1;
+        }
+      }
+      // If a rolled/late task was completed on a different day, credit that day's completion too.
+      if (t.completedAt && completedDate && completedDate !== assignedDate) {
+        const doneBucket = ensure(completedDate);
+        doneBucket.total += 1;
+        doneBucket.done += 1;
       }
     }
 

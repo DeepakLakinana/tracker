@@ -1,8 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Circle, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
-import { formatShortDate } from '../utils/istDate.js';
+import { addDaysDateOnly, formatShortDate } from '../utils/istDate.js';
 import { Button, Input, Modal, Select, Tag } from '../components/ui.jsx';
+
+const istDateFmt = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function isoToISTDate(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : istDateFmt.format(d);
+}
 
 export default function TasksPage() {
   const { data, todayIST, upsertRecord, deleteRecord } = useAppData();
@@ -27,19 +40,41 @@ export default function TasksPage() {
     const done = [];
     const overdue = [];
 
+    const yesterday = addDaysDateOnly(todayIST, -1);
+    const doneCutoff = addDaysDateOnly(todayIST, -2);
+    const backlogCutoff = addDaysDateOnly(todayIST, -30);
+
     for (const t of data.tasks) {
       if (t.completedAt) {
+        const doneDate = isoToISTDate(t.completedAt);
+        // Hide done tasks older than 2 days from the Done tab (heatmap keeps history)
+        if (doneDate && doneDate < doneCutoff) {
+          continue;
+        }
         done.push(t);
         continue;
       }
-      const isOverdue = Boolean(t.dueDate && t.dueDate < todayIST);
-      if (isOverdue) {
+
+      // Overdue only lasts 1 day (yesterday). Older unfinished tasks auto-move to backlog.
+      const isYesterdayOverdue = Boolean(t.dueDate && t.dueDate === yesterday);
+      const isStaleOverdue = Boolean(t.dueDate && t.dueDate < yesterday);
+
+      if (isYesterdayOverdue) {
         overdue.push(t);
       }
-      if (t.list === 'today') {
-        if (!isOverdue) today.push(t);
-      } else if (t.list === 'backlog') backlog.push(t);
-      else inbox.push(t);
+
+      if (isStaleOverdue || t.list === 'backlog') {
+        const refDate = t.dueDate || t.originalDueDate || isoToISTDate(t.clientUpdatedAt);
+        // Auto-clear backlog items older than 30 days
+        if (refDate && refDate <= backlogCutoff) {
+          continue;
+        }
+        backlog.push(t);
+      } else if (t.list === 'today') {
+        if (!isYesterdayOverdue) today.push(t);
+      } else {
+        inbox.push(t);
+      }
     }
 
     done.sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
@@ -108,7 +143,12 @@ export default function TasksPage() {
   };
 
   const moveToToday = (task) => {
-    upsertRecord('tasks', { ...task, list: 'today', dueDate: todayIST });
+    upsertRecord('tasks', {
+      ...task,
+      list: 'today',
+      originalDueDate: task.originalDueDate || task.dueDate || null,
+      dueDate: todayIST,
+    });
   };
 
   const handleSaveEdit = (e) => {

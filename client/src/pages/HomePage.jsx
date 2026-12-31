@@ -2,10 +2,12 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
+  CheckSquare,
   Circle,
   Flame,
   Plus,
   Trash2,
+  Wallet,
   Zap,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
@@ -63,22 +65,32 @@ export default function HomePage({ onNavigate }) {
     return { xp, level, xpInLevel, title, revised, dsaSolved, tasksDone };
   }, [data]);
 
+  const topThree = useMemo(() => {
+    const tasks = data.tasks || [];
+    const pinned = tasks
+      .filter((t) => t.isTopThree && t.topThreeDate === todayIST)
+      .sort((a, b) => Boolean(a.completedAt) - Boolean(b.completedAt));
+    const pinnedIds = new Set(pinned.map((t) => t.clientId));
+    const autoHigh = tasks
+      .filter(
+        (t) =>
+          !pinnedIds.has(t.clientId) &&
+          t.priority === 'high' &&
+          t.dueDate === todayIST
+      )
+      .sort((a, b) => Boolean(a.completedAt) - Boolean(b.completedAt));
+    return [...pinned, ...autoHigh].slice(0, 3);
+  }, [data.tasks, todayIST]);
+
   const tasksLeftToday = useMemo(
     () =>
       (data.tasks || []).filter(
         (t) =>
           !t.completedAt &&
-          (t.list === 'today' || (t.isTopThree && t.topThreeDate === todayIST))
+          (t.list === 'today' ||
+            (t.isTopThree && t.topThreeDate === todayIST) ||
+            (t.priority === 'high' && t.dueDate === todayIST))
       ).length,
-    [data.tasks, todayIST]
-  );
-
-  const topThree = useMemo(
-    () =>
-      (data.tasks || [])
-        .filter((t) => t.isTopThree && t.topThreeDate === todayIST)
-        .sort((a, b) => Boolean(a.completedAt) - Boolean(b.completedAt))
-        .slice(0, 3),
     [data.tasks, todayIST]
   );
 
@@ -247,27 +259,35 @@ export default function HomePage({ onNavigate }) {
           </div>
 
           {/* Right Quick Daily Numbers */}
-          <div className="grid grid-cols-2 gap-3 shrink-0 sm:w-64">
+          <div className="grid grid-cols-2 gap-3.5 shrink-0 sm:w-[330px] lg:w-[400px]">
             <button
               type="button"
               onClick={() => onNavigate('expenses')}
-              className="rounded-xl border-2 border-[#0A0A0C] bg-surface-muted p-3 text-left comic-press"
+              className="comic-card-blue p-4 sm:p-5 text-left comic-press space-y-1.5"
             >
-              <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">
+              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-accent">
+                <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
                 Spent today
               </p>
-              <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">
+              <p className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-ink">
                 {formatPaise(budget.spentTodayPaise)}
               </p>
+              <p className="text-[11px] font-medium text-ink-soft">Tap to view</p>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('tasks')}
-              className="rounded-xl border-2 border-[#0A0A0C] bg-surface-muted p-3 text-left comic-press"
+              className="comic-card-gold p-4 sm:p-5 text-left comic-press space-y-1.5"
             >
-              <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">Tasks left</p>
-              <p className={`mt-0.5 font-mono text-lg font-bold tabular-nums ${tasksLeftToday > 0 ? 'text-warn' : 'text-safe'}`}>
+              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-warn">
+                <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                Tasks left
+              </p>
+              <p className={`font-mono text-2xl sm:text-3xl font-bold tabular-nums ${tasksLeftToday > 0 ? 'text-warn' : 'text-safe'}`}>
                 {tasksLeftToday}
+              </p>
+              <p className="text-[11px] font-medium text-ink-soft">
+                {tasksLeftToday > 0 ? 'Due today' : 'All clear ✓'}
               </p>
             </button>
           </div>

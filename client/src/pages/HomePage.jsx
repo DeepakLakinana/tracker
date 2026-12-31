@@ -7,14 +7,17 @@ import {
   Flame,
   Plus,
   Shield,
+  Trash2,
   Zap,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { computeBudgetStats, formatPaise, parseRupeesToPaise } from '../utils/money.js';
 import { computeAttendanceStats } from '../utils/studyMath.js';
 import { formatMonthLabel, formatShortDate, getCountdownLabel } from '../utils/istDate.js';
-import { Button, Tag } from '../components/ui.jsx';
+import { Button, Input, Modal, Select, Tag } from '../components/ui.jsx';
 import { ActivityHeatmap } from '../components/ActivityHeatmap.jsx';
+
+const DEADLINE_TYPES = ['Assignment', 'Lab Record', 'AAT', 'CIE', 'SEE', 'IEEE', 'Other'];
 
 const LEVEL_TITLES = [
   'Neighborhood Rookie',
@@ -26,7 +29,7 @@ const LEVEL_TITLES = [
 ];
 
 export default function HomePage({ onNavigate }) {
-  const { data, settings, todayIST, upsertRecord, updateSettings } = useAppData();
+  const { data, settings, todayIST, upsertRecord, deleteRecord, updateSettings } = useAppData();
   const [dumpText, setDumpText] = useState('');
   const [dumpMsg, setDumpMsg] = useState('');
   const [topText, setTopText] = useState('');
@@ -34,6 +37,14 @@ export default function HomePage({ onNavigate }) {
   const [expItem, setExpItem] = useState('');
   const [expCat, setExpCat] = useState('Food/Mess');
   const [expMsg, setExpMsg] = useState('');
+
+  // Add deadline modal right on HQ
+  const [dlOpen, setDlOpen] = useState(false);
+  const [dlTitle, setDlTitle] = useState('');
+  const [dlSubjectId, setDlSubjectId] = useState('');
+  const [dlType, setDlType] = useState('Assignment');
+  const [dlDate, setDlDate] = useState(todayIST);
+  const [dlErr, setDlErr] = useState('');
 
   const budget = useMemo(
     () => computeBudgetStats(data.expenses, settings.monthlyBudgetPaise, todayIST),
@@ -92,10 +103,53 @@ export default function HomePage({ onNavigate }) {
       (data.deadlines || [])
         .filter((d) => d.status !== 'done')
         .map((d) => ({ ...d, countdown: getCountdownLabel(d.dueDate, todayIST) }))
-        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-        .slice(0, 4),
+        .sort((a, b) => (a.dueDate || '9999-99-99').localeCompare(b.dueDate || '9999-99-99')),
     [data.deadlines, todayIST]
   );
+
+  const activeSubjects = useMemo(
+    () => (data.subjects || []).filter((s) => s.isActive !== false),
+    [data.subjects]
+  );
+
+  const openAddDeadline = () => {
+    setDlTitle('');
+    setDlSubjectId('');
+    setDlType('Assignment');
+    setDlDate(todayIST);
+    setDlErr('');
+    setDlOpen(true);
+  };
+
+  const handleSaveDeadline = (e) => {
+    e.preventDefault();
+    if (!dlTitle.trim()) {
+      setDlErr('Enter a deadline title.');
+      return;
+    }
+    if (!dlDate) {
+      setDlErr('Pick a due date.');
+      return;
+    }
+    upsertRecord('deadlines', {
+      subjectId: dlSubjectId || null,
+      title: dlTitle.trim(),
+      type: dlType,
+      dueDate: dlDate,
+      status: 'pending',
+      completedAt: null,
+      ieeeTag: null,
+    });
+    setDlOpen(false);
+  };
+
+  const toggleDeadlineDone = (dl) => {
+    upsertRecord('deadlines', {
+      ...dl,
+      status: dl.status === 'done' ? 'pending' : 'done',
+      completedAt: dl.status === 'done' ? null : new Date().toISOString(),
+    });
+  };
 
   const subjectById = useMemo(
     () => new Map((data.subjects || []).map((s) => [s.clientId, s])),
@@ -275,15 +329,14 @@ export default function HomePage({ onNavigate }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
-          onClick={() => onNavigate('academics')}
+          onClick={openAddDeadline}
           className="comic-card-blue p-4 text-left comic-press"
         >
-          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft">Units Revised</p>
+          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft">Deadlines</p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-accent">
-            {rpg.revised}
-            <span className="text-sm text-ink-soft">/{totalUnits}</span>
+            {urgentDeadlines.length}
           </p>
-          <p className="mt-1 text-xs text-ink-soft">BMSCE 3rd Sem</p>
+          <p className="mt-1 text-xs text-ink-soft">Tap to add</p>
         </button>
 
         <button
@@ -417,17 +470,18 @@ export default function HomePage({ onNavigate }) {
         {/* Right Side: Deadlines + Brain Dump */}
         <div className="space-y-5">
           <section className="comic-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-ink">
                 <AlertCircle className="h-4 w-4 text-spidey-red" aria-hidden="true" />
-                Incoming Deadlines
+                Deadlines
               </h2>
               <button
                 type="button"
-                onClick={() => onNavigate('academics')}
-                className="text-xs font-bold text-accent hover:underline"
+                onClick={openAddDeadline}
+                className="inline-flex items-center gap-1 rounded-lg border-2 border-[#0A0A0C] bg-[#2563EB] px-2.5 py-1 text-xs font-bold text-white shadow-comic-sm comic-press"
               >
-                All
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add
               </button>
             </div>
             {urgentDeadlines.length === 0 ? (
@@ -441,7 +495,15 @@ export default function HomePage({ onNavigate }) {
                       key={dl.clientId}
                       className="flex items-center justify-between gap-2 rounded-xl border-2 border-border bg-surface-muted/60 px-3 py-2.5 text-sm"
                     >
-                      <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleDeadlineDone(dl)}
+                        aria-label={`Mark "${dl.title}" done`}
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-safe"
+                      >
+                        <Circle className="h-4 w-4" />
+                      </button>
+                      <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 break-words font-bold text-ink">{dl.title}</p>
                         <p className="font-mono text-[11px] text-ink-soft">
                           {subj ? subj.code : dl.type}
@@ -458,6 +520,14 @@ export default function HomePage({ onNavigate }) {
                       >
                         {dl.countdown.text}
                       </Tag>
+                      <button
+                        type="button"
+                        onClick={() => deleteRecord('deadlines', dl.clientId)}
+                        aria-label={`Delete "${dl.title}"`}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </li>
                   );
                 })}
@@ -559,6 +629,60 @@ export default function HomePage({ onNavigate }) {
           </section>
         </div>
       </div>
+
+      <Modal open={dlOpen} onClose={() => setDlOpen(false)} title="Add deadline">
+        <form onSubmit={handleSaveDeadline} className="space-y-4">
+          <Input
+            id="hq-dl-title"
+            label="Title"
+            placeholder="DBMS lab record, assignment, IEEE task…"
+            value={dlTitle}
+            onChange={(e) => setDlTitle(e.target.value)}
+          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Select
+              id="hq-dl-subj"
+              label="Subject (optional)"
+              value={dlSubjectId}
+              onChange={(e) => setDlSubjectId(e.target.value)}
+            >
+              <option value="">General / IEEE</option>
+              {activeSubjects.map((s) => (
+                <option key={s.clientId} value={s.clientId}>
+                  {s.code} — {s.name}
+                </option>
+              ))}
+            </Select>
+            <Select
+              id="hq-dl-type"
+              label="Type"
+              value={dlType}
+              onChange={(e) => setDlType(e.target.value)}
+            >
+              {DEADLINE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <Input
+            id="hq-dl-date"
+            label="Due date"
+            type="date"
+            value={dlDate}
+            onChange={(e) => setDlDate(e.target.value)}
+            className="font-mono tabular-nums"
+          />
+          {dlErr ? <p className="text-xs font-bold text-risk">{dlErr}</p> : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setDlOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Save deadline</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

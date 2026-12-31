@@ -7,7 +7,6 @@ import AuthPage from './pages/AuthPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import DsaPage from './pages/DsaPage.jsx';
 import ExpensesPage from './pages/ExpensesPage.jsx';
-import AcademicsPage from './pages/AcademicsPage.jsx';
 import AttendancePage from './pages/AttendancePage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
@@ -25,7 +24,6 @@ function Workspace() {
       {activeTab === 'home' ? <HomePage onNavigate={setActiveTab} /> : null}
       {activeTab === 'dsa' ? <DsaPage /> : null}
       {activeTab === 'expenses' ? <ExpensesPage /> : null}
-      {activeTab === 'academics' ? <AcademicsPage /> : null}
       {activeTab === 'attendance' ? <AttendancePage /> : null}
       {activeTab === 'tasks' ? <TasksPage /> : null}
       {activeTab === 'settings' ? <SettingsPage /> : null}

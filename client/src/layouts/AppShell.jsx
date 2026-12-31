@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  BookOpen,
   CheckSquare,
   Code2,
   Home,
@@ -27,7 +26,6 @@ const NAV_ITEMS = [
   { id: 'home', label: 'Spider HQ', shortLabel: 'HQ', icon: Home },
   { id: 'dsa', label: 'DSA', shortLabel: 'DSA', icon: Code2 },
   { id: 'expenses', label: 'Stash & Owes', shortLabel: 'Money', icon: Wallet },
-  { id: 'academics', label: 'Exam Vault', shortLabel: 'Study', icon: BookOpen },
   { id: 'attendance', label: '85% Shield', shortLabel: '85%', icon: Shield },
   { id: 'tasks', label: 'Missions', shortLabel: 'Tasks', icon: CheckSquare },
   { id: 'settings', label: 'Suit Lab', shortLabel: 'Lab', icon: Settings },
@@ -38,7 +36,7 @@ const MOBILE_NAV = [
   NAV_ITEMS[1],
   NAV_ITEMS[2],
   NAV_ITEMS[3],
-  NAV_ITEMS[6],
+  NAV_ITEMS[5],
 ];
 
 export function AppShell({ activeTab, onChangeTab, children }) {

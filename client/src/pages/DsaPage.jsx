@@ -406,7 +406,7 @@ export default function DsaPage() {
                 value={phaseFilter}
                 onChange={(e) => setPhaseFilter(e.target.value)}
                 aria-label="Filter roadmap by phase"
-                className="min-h-[38px] rounded-xl border-2 border-border bg-surface px-3 text-xs font-bold text-ink"
+                className="min-h-[40px] max-w-full rounded-xl border-2 border-border bg-surface px-3 text-base sm:text-sm font-bold text-ink"
               >
                 {DAILY_PLAN_PHASES.map((p) => (
                   <option key={p} value={p}>
@@ -420,7 +420,7 @@ export default function DsaPage() {
                   type="date"
                   value={planStartDate}
                   onChange={(e) => updatePlanStartDate(e.target.value)}
-                  className="min-h-[38px] rounded-xl border-2 border-border bg-surface px-2.5 font-mono text-xs text-ink tabular-nums"
+                  className="min-h-[40px] rounded-xl border-2 border-border bg-surface px-2.5 font-mono text-base sm:text-xs text-ink tabular-nums"
                 />
               </label>
             </div>
@@ -437,7 +437,7 @@ export default function DsaPage() {
                     document.getElementById(`dsa-day-${targetDay}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }, 50);
                 }}
-                className="min-h-[36px] rounded-xl border-2 border-[#0A0A0C] bg-[#2563EB] px-3 text-xs font-bold text-white shadow-comic-sm comic-press"
+                className="min-h-[40px] rounded-xl border-2 border-[#0A0A0C] bg-[#2563EB] px-3 text-xs font-bold text-white shadow-comic-sm comic-press hover:bg-[#1D4ED8]"
               >
                 Jump to today
               </button>
@@ -491,24 +491,34 @@ export default function DsaPage() {
                   ) : null}
                   {/* Day Header */}
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!complete) return;
-                        setExpandedDoneDays((prev) => ({ ...prev, [item.day]: !prev[item.day] }));
-                      }}
-                      className={`text-left ${complete ? 'cursor-pointer' : 'cursor-default'}`}
-                    >
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="font-mono text-xs font-bold text-accent">
-                          {isTodayDate ? `TODAY · ${formatShortDate(scheduledDate)}` : formatShortDate(scheduledDate)}
-                        </span>
-                        <Tag tone={complete ? 'safe' : item.notesOnly ? 'blue' : isNext ? 'gold' : 'neutral'}>
-                          {complete ? (isCollapsed ? 'Done · expand' : 'Done · hide') : item.notesOnly ? 'Notes Revision' : isNext ? 'Up next' : item.phase}
-                        </Tag>
+                    {complete ? (
+                      <button
+                        type="button"
+                        aria-expanded={!isCollapsed}
+                        onClick={() => setExpandedDoneDays((prev) => ({ ...prev, [item.day]: !prev[item.day] }))}
+                        className="text-left cursor-pointer"
+                      >
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="font-mono text-xs font-bold text-accent">
+                            {isTodayDate ? `TODAY · ${formatShortDate(scheduledDate)}` : formatShortDate(scheduledDate)}
+                          </span>
+                          <Tag tone="safe">{isCollapsed ? 'Done · expand' : 'Done · hide'}</Tag>
+                        </div>
+                        <h2 className="text-base font-bold text-ink-soft line-through">{item.title}</h2>
+                      </button>
+                    ) : (
+                      <div className="text-left">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="font-mono text-xs font-bold text-accent">
+                            {isTodayDate ? `TODAY · ${formatShortDate(scheduledDate)}` : formatShortDate(scheduledDate)}
+                          </span>
+                          <Tag tone={item.notesOnly ? 'blue' : isNext ? 'gold' : 'neutral'}>
+                            {item.notesOnly ? 'Notes Revision' : isNext ? 'Up next' : item.phase}
+                          </Tag>
+                        </div>
+                        <h2 className="text-base font-bold text-ink">{item.title}</h2>
                       </div>
-                      <h2 className={`text-base font-bold ${complete ? 'text-ink-soft line-through' : 'text-ink'}`}>{item.title}</h2>
-                    </button>
+                    )}
 
                     {/* Checkboxes: Notes-only days show Solve / Revise; lecture days show Watch / Solve / Revise */}
                     <div className="flex flex-wrap gap-1.5">
@@ -530,7 +540,7 @@ export default function DsaPage() {
                             type="button"
                             onClick={() => toggleDayFlag(item.day, chk.key)}
                             aria-pressed={checked}
-                            className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border-2 px-2.5 text-xs font-bold comic-press ${
+                            className={`inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-1 rounded-lg border-2 px-2.5 text-xs font-bold comic-press ${
                               checked
                                 ? 'border-[#0A0A0C] bg-[#22C55E] text-[#0A0A0C]'
                                 : 'border-border bg-surface-muted text-ink-soft hover:text-ink'
@@ -546,10 +556,10 @@ export default function DsaPage() {
 
                   {/* 2 or 3 Clean Columns: Watch (if lectures) | Solve | Revise */}
                   {!isCollapsed ? (
-                  <div className={`grid gap-4 border-t border-border pt-3.5 ${item.notesOnly ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+                  <div className={`grid gap-4 border-t border-border pt-3.5 ${item.notesOnly ? 'md:grid-cols-2' : 'xl:grid-cols-3'}`}>
                     {/* WATCH */}
                     {!item.notesOnly ? (
-                      <div className="space-y-1.5">
+                      <div className="min-w-0 space-y-1.5">
                         <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-accent">
                           <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           Videos to watch
@@ -566,7 +576,7 @@ export default function DsaPage() {
                     ) : null}
 
                     {/* SOLVE */}
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 space-y-1.5">
                       <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-warn">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                         Questions to solve
@@ -590,7 +600,7 @@ export default function DsaPage() {
                               <button
                                 type="button"
                                 onClick={() => openLogModal(q, `day-${String(item.day).padStart(2, '0')}`)}
-                                className="shrink-0 font-mono text-[10px] font-bold text-accent hover:underline"
+                                className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg border border-border bg-surface-muted px-2.5 font-mono text-[11px] font-bold text-accent hover:bg-surface"
                               >
                                 {solved ? 'Edit' : 'Log'}
                               </button>
@@ -601,7 +611,7 @@ export default function DsaPage() {
                     </div>
 
                     {/* REVISE */}
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 space-y-1.5">
                       <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-safe">
                         <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         What to revise
@@ -765,8 +775,8 @@ export default function DsaPage() {
                       <Button size="sm" variant="red" onClick={() => quickReview(log, 'solution')}>
                         Reset D1
                       </Button>
-                      <Button size="sm" variant="gold" onClick={() => quickReview(log, 'hints')}>
-                        Hints (Stay)
+                      <Button size="sm" variant="gold" onClick={() => quickReview(log, 'hints')} className="px-2">
+                        Hints
                       </Button>
                       <Button size="sm" onClick={() => quickReview(log, 'clean')}>
                         {log.reviewStage === 3 ? 'Retire!' : 'Clean ↑'}
@@ -802,9 +812,9 @@ export default function DsaPage() {
               <h2 className="text-sm font-bold text-safe uppercase">Retired / Mastered ({reviewBuckets.retired.length})</h2>
               <div className="comic-card divide-y divide-border">
                 {reviewBuckets.retired.map((log) => (
-                  <div key={log.clientId} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                    <span className="font-semibold text-ink">{log.title}</span>
-                    <Tag tone="safe">Retired</Tag>
+                  <div key={log.clientId} className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                    <span className="min-w-0 truncate font-semibold text-ink">{log.title}</span>
+                    <Tag tone="safe" className="shrink-0">Retired</Tag>
                   </div>
                 ))}
               </div>

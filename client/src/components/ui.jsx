@@ -13,7 +13,7 @@ export function Button({
   const base =
     'inline-flex items-center justify-center gap-2 rounded-xl border-2 border-border font-bold tracking-tight comic-press disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none';
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs min-h-[36px]',
+    sm: 'px-3 py-1.5 text-xs min-h-[40px] sm:min-h-[36px]',
     md: 'px-4 py-2 text-sm min-h-[42px]',
     lg: 'px-5 py-2.5 text-sm min-h-[46px]',
   };
@@ -60,7 +60,7 @@ export function Input({ label, id, error, className = '', ...props }) {
       {label ? <span className="block text-xs font-semibold text-ink-soft">{label}</span> : null}
       <input
         id={id}
-        className={`w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-sm font-medium text-ink placeholder:text-ink-soft/65 min-h-[42px] ${className}`}
+        className={`w-full min-w-0 rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-base sm:text-sm font-medium text-ink placeholder:text-ink-soft/65 min-h-[42px] ${className}`}
         {...props}
       />
       {error ? <span className="block text-xs font-medium text-risk">{error}</span> : null}
@@ -74,7 +74,7 @@ export function Select({ label, id, children, className = '', ...props }) {
       {label ? <span className="block text-xs font-semibold text-ink-soft">{label}</span> : null}
       <select
         id={id}
-        className={`w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-sm font-medium text-ink min-h-[42px] ${className}`}
+        className={`w-full min-w-0 max-w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-base sm:text-sm font-medium text-ink min-h-[42px] ${className}`}
         {...props}
       >
         {children}
@@ -106,11 +106,12 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' })
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={onClose}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-2 border-border bg-surface shadow-comic-lg sm:rounded-2xl safe-pb`}
-        onClick={(e) => e.stopPropagation()}
+        className={`w-full ${maxWidth} max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-2 border-border bg-surface shadow-comic-lg sm:rounded-2xl safe-pb sm:pb-0`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-border bg-surface px-5 py-3.5">
           <h2 className="text-base font-bold text-ink">{title}</h2>
@@ -118,12 +119,12 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' })
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface-muted text-ink-soft hover:text-ink"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border bg-surface-muted text-ink-soft hover:bg-surface hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="p-5 pb-7">{children}</div>
+        <div className="p-5">{children}</div>
       </div>
     </div>,
     document.body

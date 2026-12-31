@@ -186,7 +186,7 @@ export default function TasksPage() {
             <button
               type="button"
               onClick={() => lists.overdue.forEach((t) => moveToToday(t))}
-              className="text-xs font-medium text-accent hover:underline"
+              className="min-h-[36px] px-2 text-xs font-bold text-accent hover:underline"
             >
               Roll all to today
             </button>
@@ -194,7 +194,7 @@ export default function TasksPage() {
           <ul className="divide-y divide-border/50">
             {(showAllOverdue ? lists.overdue : lists.overdue.slice(0, 5)).map((t) => (
               <li key={t.clientId} className="flex items-center justify-between gap-2 py-2 text-xs">
-                <span className="truncate text-ink">{t.title}</span>
+                <span className="min-w-0 flex-1 truncate text-ink">{t.title}</span>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="font-mono text-risk tabular-nums">
                     {formatShortDate(t.dueDate)}
@@ -202,7 +202,7 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={() => moveToToday(t)}
-                    className="font-medium text-accent hover:underline"
+                    className="min-h-[36px] rounded-lg px-2 font-bold text-accent hover:bg-surface-muted"
                   >
                     Do today
                   </button>
@@ -214,7 +214,7 @@ export default function TasksPage() {
             <button
               type="button"
               onClick={() => setShowAllOverdue((v) => !v)}
-              className="text-xs font-bold text-accent hover:underline"
+              className="min-h-[36px] px-1 text-xs font-bold text-accent hover:underline"
             >
               {showAllOverdue ? 'Show fewer' : `Show all ${lists.overdue.length} overdue`}
             </button>
@@ -322,7 +322,7 @@ export default function TasksPage() {
 
       {/* Task list */}
       {visibleTasks.length === 0 ? (
-        <p className="border-t border-border py-6 text-sm text-ink-soft">
+        <p className="comic-card p-5 text-sm text-ink-soft">
           Nothing in {view}.
         </p>
       ) : (
@@ -333,19 +333,19 @@ export default function TasksPage() {
             return (
               <li
                 key={task.clientId}
-                className={`flex items-start justify-between gap-3 py-3.5 ${isDone ? 'opacity-65' : ''}`}
+                className={`flex flex-col gap-2 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3 ${isDone ? 'opacity-65' : ''}`}
               >
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-start gap-2 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => toggleDone(task)}
                     aria-label={isDone ? `Restore ${task.title}` : `Complete ${task.title}`}
-                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-accent"
+                    className="-ml-2 -mt-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-surface-muted hover:text-accent"
                   >
                     {isDone ? <Check className="h-5 w-5 text-safe" /> : <Circle className="h-5 w-5" />}
                   </button>
-                  <div className="min-w-0">
-                    <p className={`text-sm font-medium text-ink ${isDone ? 'line-through' : ''}`}>
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-sm font-medium break-words text-ink ${isDone ? 'line-through' : ''}`}>
                       {task.title}
                     </p>
                     {task.ifThenTrigger ? (
@@ -359,7 +359,7 @@ export default function TasksPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 pl-8 sm:pl-0 shrink-0">
                   {!isDone ? (
                     <button
                       type="button"
@@ -372,7 +372,7 @@ export default function TasksPage() {
                             ? 'Unpin from Top 3'
                             : 'Pin to Top 3'
                       }
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${
                         isTop
                           ? 'text-warn bg-warn/10'
                           : 'text-ink-soft hover:bg-surface-muted hover:text-ink'
@@ -385,7 +385,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => moveToToday(task)}
-                      className="rounded-lg px-2 py-1 text-xs font-medium text-accent hover:bg-surface-muted"
+                      className="min-h-[40px] rounded-lg border border-border bg-surface-muted px-3 text-xs font-bold text-accent hover:bg-surface"
                     >
                       Today
                     </button>
@@ -394,7 +394,7 @@ export default function TasksPage() {
                     type="button"
                     onClick={() => setEditTask({ ...task })}
                     aria-label={`Edit ${task.title}`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-muted hover:text-ink"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-muted hover:text-ink"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -402,7 +402,7 @@ export default function TasksPage() {
                     type="button"
                     onClick={() => deleteRecord('tasks', task.clientId)}
                     aria-label={`Delete ${task.title}`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk"
+                    className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk sm:ml-2"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

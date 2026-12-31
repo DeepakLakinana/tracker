@@ -107,9 +107,9 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1">
+      <div className="overflow-x-auto p-1">
         <div
-          className="grid grid-flow-col grid-rows-7 gap-1.5 w-max"
+          className="grid grid-flow-col grid-rows-7 gap-1.5 sm:gap-2 w-max"
           role="img"
           aria-label={`${totalDone} of ${totalScheduled} scheduled tasks completed over the past 12 weeks`}
         >
@@ -118,10 +118,11 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
               key={cell.date}
               type="button"
               onClick={() => setSelectedDate(cell.date)}
+              onMouseEnter={() => setSelectedDate(cell.date)}
               title={tooltipFor(cell)}
               aria-label={tooltipFor(cell)}
-              className={`h-4 w-4 rounded-[4px] border ${cellColor(cell.done, cell.total)} ${
-                selectedDate === cell.date ? 'ring-2 ring-ink ring-offset-1 ring-offset-canvas' : ''
+              className={`h-6 w-6 sm:h-7 sm:w-7 xl:h-8 xl:w-8 rounded-[5px] border transition-transform hover:scale-110 ${cellColor(cell.done, cell.total)} ${
+                selectedDate === cell.date ? 'ring-2 ring-ink ring-offset-1 ring-offset-surface' : ''
               }`}
             />
           ))}

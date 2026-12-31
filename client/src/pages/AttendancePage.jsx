@@ -229,7 +229,7 @@ export default function AttendancePage() {
       </div>
 
       {section === 'overview' ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {subjectCards.map(({ subj, stats }) => (
             <article
               key={subj.clientId}
@@ -244,7 +244,7 @@ export default function AttendancePage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <span className="font-mono text-xs font-bold text-accent">{subj.code}</span>
-                  <h2 className="truncate text-sm font-bold text-ink">{subj.name}</h2>
+                  <h2 className="line-clamp-2 break-words text-sm font-bold text-ink">{subj.name}</h2>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -252,7 +252,7 @@ export default function AttendancePage() {
                     onClick={() => openQuickLog(subj)}
                     aria-label={`Log attendance for ${subj.code}`}
                     title={`Log ${subj.code}`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#0A0A0C] bg-[#2563EB] text-white shadow-comic-sm comic-press hover:opacity-95"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#0A0A0C] bg-[#2563EB] text-white shadow-comic-sm comic-press hover:opacity-95"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -379,12 +379,12 @@ export default function AttendancePage() {
                     <button
                       type="button"
                       onClick={() => cycleOdStatus(l)}
-                      className="inline-flex flex-col items-end gap-0.5 comic-press"
+                      className="inline-flex min-h-[44px] flex-col items-end justify-center gap-0.5 px-1 transition-transform active:scale-95"
                     >
                       <Tag tone={st === 'claimed' ? 'safe' : st === 'submitted' ? 'blue' : 'gold'}>
                         {OD_LABELS[st]}
                       </Tag>
-                      <span className="text-[10px] text-ink-soft">Tap to update</span>
+                      <span className="text-[10px] text-ink-soft">Update status</span>
                     </button>
                   </div>
                 );

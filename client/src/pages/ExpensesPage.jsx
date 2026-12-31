@@ -275,35 +275,35 @@ export default function ExpensesPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="comic-card p-4">
+        <div className="comic-card p-3.5 sm:p-4 min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">Safe / day</p>
-          <p className={`mt-1 font-mono text-2xl font-bold tabular-nums ${budget.safeToSpendPerDayPaise < 0 ? 'text-risk' : 'text-ink'}`}>
+          <p className={`mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums truncate ${budget.safeToSpendPerDayPaise < 0 ? 'text-risk' : 'text-ink'}`}>
             {formatPaise(budget.safeToSpendPerDayPaise)}
           </p>
           <p className="text-xs text-ink-soft">{budget.daysLeftIncludingToday}d left incl. today</p>
         </div>
-        <div className={isOverToday ? 'comic-card-red p-4' : 'comic-card p-4'}>
+        <div className={isOverToday ? 'comic-card-red p-3.5 sm:p-4 min-w-0' : 'comic-card p-3.5 sm:p-4 min-w-0'}>
           <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">
             {isOverToday ? 'Over today' : 'Left today'}
           </p>
-          <p className={`mt-1 font-mono text-2xl font-bold tabular-nums ${isOverToday ? 'text-risk' : 'text-safe'}`}>
+          <p className={`mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums truncate ${isOverToday ? 'text-risk' : 'text-safe'}`}>
             {isOverToday ? formatPaise(Math.abs(budget.leftTodayPaise)) : formatPaise(budget.leftTodayPaise)}
           </p>
-          <p className="text-xs text-ink-soft tabular-nums">Spent {formatPaise(budget.spentTodayPaise)}</p>
+          <p className="text-xs text-ink-soft tabular-nums truncate">Spent {formatPaise(budget.spentTodayPaise)}</p>
         </div>
-        <div className="comic-card p-4">
+        <div className="comic-card p-3.5 sm:p-4 min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">Month spent</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
+          <p className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums truncate text-ink">
             {formatPaise(budget.totalSpentMonthPaise)}
           </p>
-          <p className="text-xs text-ink-soft tabular-nums">of {formatPaise(budget.monthlyBudgetPaise)}</p>
+          <p className="text-xs text-ink-soft tabular-nums truncate">of {formatPaise(budget.monthlyBudgetPaise)}</p>
         </div>
-        <div className="comic-card-gold p-4">
+        <div className="comic-card-gold p-3.5 sm:p-4 min-w-0">
           <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">IEEE Pending</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-warn">
+          <p className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums truncate text-warn">
             {formatPaise(oweStats.ieeePending)}
           </p>
-          <p className="text-xs text-ink-soft tabular-nums">Total owed {formatPaise(oweStats.owedToMe)}</p>
+          <p className="text-xs text-ink-soft tabular-nums truncate">Total owed {formatPaise(oweStats.owedToMe)}</p>
         </div>
       </div>
 
@@ -324,15 +324,17 @@ export default function ExpensesPage() {
               </h2>
               <div className="h-52 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={categoryChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <XAxis dataKey="name" tick={{ fill: chartTickColor, fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: chartAxisColor }} tickLine={false} />
-                    <YAxis tick={{ fill: chartTickColor, fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
+                  <BarChart data={categoryChartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="name" interval={0} tick={{ fill: chartTickColor, fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: chartAxisColor }} tickLine={false} />
+                    <YAxis width={46} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : v)} tick={{ fill: chartTickColor, fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
                     <Tooltip
                       cursor={{ fill: isDark ? 'rgba(230,36,41,0.12)' : 'rgba(230,36,41,0.08)' }}
                       contentStyle={chartTooltipStyle}
+                      itemStyle={{ color: isDark ? '#F7F7F5' : '#111114', fontWeight: 700 }}
+                      labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullName || _label}
                       formatter={(val) => [`₹${val}`, 'Spent']}
                     />
-                    <Bar dataKey="rupees" radius={[6, 6, 0, 0]} stroke="#0A0A0C" strokeWidth={2}>
+                    <Bar dataKey="rupees" maxBarSize={48} radius={[6, 6, 0, 0]} stroke="#0A0A0C" strokeWidth={2}>
                       {categoryChartData.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
@@ -348,24 +350,29 @@ export default function ExpensesPage() {
               </h2>
               <div className="h-52 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailyChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <XAxis dataKey="day" tick={{ fill: chartTickColor, fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: chartAxisColor }} tickLine={false} />
-                    <YAxis tick={{ fill: chartTickColor, fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
+                  <BarChart data={dailyChartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="day" tick={{ fill: chartTickColor, fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: chartAxisColor }} tickLine={false} />
+                    <YAxis width={46} tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : v)} tick={{ fill: chartTickColor, fontSize: 10, fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
                     <Tooltip
                       cursor={{ fill: isDark ? 'rgba(230,36,41,0.12)' : 'rgba(230,36,41,0.08)' }}
                       contentStyle={chartTooltipStyle}
+                      itemStyle={{ color: isDark ? '#F7F7F5' : '#111114', fontWeight: 700 }}
+                      labelFormatter={(_label, payload) => {
+                        const d = payload?.[0]?.payload?.date;
+                        return d ? formatShortDate(d) : _label;
+                      }}
                       formatter={(val) => [`₹${val}`, 'Spent']}
                     />
-                    <Bar dataKey="rupees" fill="#E62429" radius={[6, 6, 0, 0]} stroke="#0A0A0C" strokeWidth={2} />
+                    <Bar dataKey="rupees" maxBarSize={48} fill="#E62429" radius={[6, 6, 0, 0]} stroke="#0A0A0C" strokeWidth={2} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </section>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr] lg:items-start">
+          <div className="grid gap-5 xl:grid-cols-[1fr_1.35fr] xl:items-start">
             {/* Left: Quick log expense */}
-            <form onSubmit={handleAddExpense} className="comic-card p-4 space-y-3">
+            <form onSubmit={handleAddExpense} className="comic-card p-4 space-y-3 xl:sticky xl:top-24">
               <h2 className="text-sm font-bold text-ink">Quick log expense</h2>
               <div className="grid gap-3 grid-cols-[110px_1fr]">
                 <Input id="exp-amount" label="Amount (₹)" type="number" inputMode="decimal" step="0.01" min="0.01" placeholder="60" value={amount} onChange={(e) => setAmount(e.target.value)} className="font-mono tabular-nums" />
@@ -479,7 +486,7 @@ export default function ExpensesPage() {
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-4 font-mono text-sm">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm">
               <span className="text-accent font-bold">Owed to me: {formatPaise(oweStats.owedToMe)}</span>
               <span className="text-warn font-bold">I owe: {formatPaise(oweStats.iOwe)}</span>
             </div>
@@ -511,7 +518,11 @@ export default function ExpensesPage() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="font-mono text-sm font-bold tabular-nums text-ink">{formatPaise(owe.amountPaise)}</span>
-                      <button type="button" onClick={() => cycleOweStatus(owe)} className="comic-press">
+                      <button
+                        type="button"
+                        onClick={() => cycleOweStatus(owe)}
+                        className="inline-flex min-h-[40px] items-center px-1 transition-transform active:scale-95"
+                      >
                         <Tag tone={settled ? 'safe' : owe.status === 'reminded' ? 'gold' : 'red'}>
                           {settled ? <Check className="h-3 w-3" /> : null}
                           {owe.status}

@@ -228,74 +228,73 @@ export default function HomePage({ onNavigate }) {
     <div className="space-y-6">
       {/* Hero Character / Command Card (Spider-Verse Glitch) */}
       <section className="relative overflow-hidden comic-card-red p-5 sm:p-6">
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2.5 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag tone="red">
-                <Zap className="h-3 w-3" aria-hidden="true" />
-                LVL {rpg.level} · {rpg.title}
-              </Tag>
-            </div>
-            <h1 className="spider-title-pop text-3xl font-bold leading-tight text-ink sm:text-4xl">
-              Lock in for 3rd Sem.
-            </h1>
-            <p className="text-sm text-ink-soft">
-              {formatShortDate(todayIST)} · {formatMonthLabel(budget.currentMonth)} · {budget.daysLeftIncludingToday}d left in budget cycle.
-            </p>
-
-            {/* XP Progress Bar */}
-            <div className="max-w-sm space-y-1 pt-1">
-              <div className="flex justify-between font-mono text-[11px] font-bold text-ink-soft tabular-nums">
-                <span>{rpg.xp} TOTAL XP</span>
-                <span>{rpg.xpInLevel}/150 TO LVL {rpg.level + 1}</span>
-              </div>
-              <div className="h-3 w-full overflow-hidden rounded-full border-2 border-[#0A0A0C] bg-surface-muted">
-                <div
-                  className="h-full bg-[#FACC15] transition-[width]"
-                  style={{ width: `${Math.round((rpg.xpInLevel / 150) * 100)}%` }}
-                />
-              </div>
-            </div>
+        <div className="space-y-2.5 max-w-xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <Tag tone="red">
+              <Zap className="h-3 w-3" aria-hidden="true" />
+              LVL {rpg.level} · {rpg.title}
+            </Tag>
           </div>
+          <h1 className="spider-title-pop text-3xl font-bold leading-tight text-ink sm:text-4xl">
+            Lock in for 3rd Sem.
+          </h1>
+          <p className="text-sm text-ink-soft">
+            {formatShortDate(todayIST)} · {formatMonthLabel(budget.currentMonth)} · {budget.daysLeftIncludingToday}d left in budget cycle.
+          </p>
 
-          {/* Right Quick Daily Numbers */}
-          <div className="grid grid-cols-2 gap-3.5 shrink-0 sm:w-[330px] lg:w-[400px]">
-            <button
-              type="button"
-              onClick={() => onNavigate('expenses')}
-              className="comic-card-blue p-4 sm:p-5 text-left comic-press space-y-1.5"
-            >
-              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-accent">
-                <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
-                Spent today
-              </p>
-              <p className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-ink">
-                {formatPaise(budget.spentTodayPaise)}
-              </p>
-              <p className="text-[11px] font-medium text-ink-soft">Tap to view</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('tasks')}
-              className="comic-card-gold p-4 sm:p-5 text-left comic-press space-y-1.5"
-            >
-              <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-warn">
-                <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                Tasks left
-              </p>
-              <p className={`font-mono text-2xl sm:text-3xl font-bold tabular-nums ${tasksLeftToday > 0 ? 'text-warn' : 'text-safe'}`}>
-                {tasksLeftToday}
-              </p>
-              <p className="text-[11px] font-medium text-ink-soft">
-                {tasksLeftToday > 0 ? 'Due today' : 'All clear ✓'}
-              </p>
-            </button>
+          {/* XP Progress Bar */}
+          <div className="max-w-sm space-y-1 pt-1">
+            <div className="flex justify-between font-mono text-[11px] font-bold text-ink-soft tabular-nums">
+              <span>{rpg.xp} TOTAL XP</span>
+              <span>{rpg.xpInLevel}/150 TO LVL {rpg.level + 1}</span>
+            </div>
+            <div className="h-3 w-full overflow-hidden rounded-full border-2 border-[#0A0A0C] bg-surface-muted">
+              <div
+                className="h-full bg-[#FACC15] transition-[width]"
+                style={{ width: `${Math.round((rpg.xpInLevel / 150) * 100)}%` }}
+              />
+            </div>
           </div>
         </div>
       </section>
 
+      {/* 2 Big Hero Daily Cards (same bold style as previous stat cards, full width!) */}
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('expenses')}
+          className="comic-card-blue p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
+        >
+          <p className="flex items-center gap-1.5 font-mono text-[11px] sm:text-xs font-bold uppercase text-accent">
+            <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Spent today</span>
+          </p>
+          <p className="font-mono text-2xl sm:text-4xl font-bold tabular-nums text-accent truncate">
+            {formatPaise(budget.spentTodayPaise)}
+          </p>
+          <p className="text-xs font-medium text-ink-soft">Open expenses</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('tasks')}
+          className="comic-card-gold p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
+        >
+          <p className="flex items-center gap-1.5 font-mono text-[11px] sm:text-xs font-bold uppercase text-warn">
+            <CheckSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Tasks left</span>
+          </p>
+          <p className={`font-mono text-2xl sm:text-4xl font-bold tabular-nums ${tasksLeftToday > 0 ? 'text-warn' : 'text-safe'}`}>
+            {tasksLeftToday}
+          </p>
+          <p className="text-xs font-medium text-ink-soft">
+            {tasksLeftToday > 0 ? 'Due today' : 'All clear ✓'}
+          </p>
+        </button>
+      </div>
+
       {/* Main Split Grid */}
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
         <div className="space-y-5">
           {/* Today's Top 3 Boss Quests */}
           <section className="comic-card p-5 space-y-4">
@@ -378,7 +377,7 @@ export default function HomePage({ onNavigate }) {
               <button
                 type="button"
                 onClick={openAddDeadline}
-                className="inline-flex items-center gap-1 rounded-lg border-2 border-[#0A0A0C] bg-[#2563EB] px-2.5 py-1 text-xs font-bold text-white shadow-comic-sm comic-press"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border-2 border-[#0A0A0C] bg-[#2563EB] px-3 py-1.5 text-xs font-bold text-white shadow-comic-sm comic-press"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Add
@@ -393,41 +392,45 @@ export default function HomePage({ onNavigate }) {
                   return (
                     <li
                       key={dl.clientId}
-                      className="flex items-center justify-between gap-2 rounded-xl border-2 border-border bg-surface-muted/60 px-3 py-2.5 text-sm"
+                      className="flex flex-col gap-2 rounded-xl border-2 border-border bg-surface-muted/60 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <button
-                        type="button"
-                        onClick={() => toggleDeadlineDone(dl)}
-                        aria-label={`Mark "${dl.title}" done`}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-safe"
-                      >
-                        <Circle className="h-4 w-4" />
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 break-words font-bold text-ink">{dl.title}</p>
-                        <p className="font-mono text-[11px] text-ink-soft">
-                          {subj ? subj.code : dl.type}
-                        </p>
+                      <div className="flex items-start gap-2 min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleDeadlineDone(dl)}
+                          aria-label={`Mark "${dl.title}" done`}
+                          className="-ml-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-surface hover:text-safe"
+                        >
+                          <Circle className="h-4 w-4" />
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words font-bold text-ink">{dl.title}</p>
+                          <p className="font-mono text-[11px] text-ink-soft">
+                            {subj ? subj.code : dl.type}
+                          </p>
+                        </div>
                       </div>
-                      <Tag
-                        tone={
-                          dl.countdown.tone === 'risk'
-                            ? 'red'
-                            : dl.countdown.tone === 'warn'
-                              ? 'gold'
-                              : 'neutral'
-                        }
-                      >
-                        {dl.countdown.text}
-                      </Tag>
-                      <button
-                        type="button"
-                        onClick={() => deleteRecord('deadlines', dl.clientId)}
-                        aria-label={`Delete "${dl.title}"`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center justify-between gap-2 pl-9 sm:pl-0 shrink-0">
+                        <Tag
+                          tone={
+                            dl.countdown.tone === 'risk'
+                              ? 'red'
+                              : dl.countdown.tone === 'warn'
+                                ? 'gold'
+                                : 'neutral'
+                          }
+                        >
+                          {dl.countdown.text}
+                        </Tag>
+                        <button
+                          type="button"
+                          onClick={() => deleteRecord('deadlines', dl.clientId)}
+                          aria-label={`Delete "${dl.title}"`}
+                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -480,7 +483,7 @@ export default function HomePage({ onNavigate }) {
                   value={expCat}
                   onChange={(e) => setExpCat(e.target.value)}
                   aria-label="Expense category"
-                  className="min-h-[42px] flex-1 rounded-xl border-2 border-border bg-surface-muted px-2.5 text-xs font-bold text-ink"
+                  className="min-h-[42px] min-w-0 flex-1 rounded-xl border-2 border-border bg-surface-muted px-2.5 text-base sm:text-xs font-bold text-ink"
                 >
                   <option value="Food/Mess">Food/Mess</option>
                   <option value="Travel">Travel</option>

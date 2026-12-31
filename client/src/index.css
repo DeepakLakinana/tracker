@@ -6,16 +6,24 @@
   /* Classic Spider-Man Comic Cover Light Theme — Crisp, Balanced, High Contrast */
   --bg-canvas: #f4f1ea;
   --bg-surface: #ffffff;
+  --bg-surface-rgb: 255 255 255;
   --bg-surface-muted: #ebe6dc;
+  --bg-surface-muted-rgb: 235 230 220;
   --border-ink: #18181b;
+  --border-ink-rgb: 24 24 27;
   --shadow-ink: #18181b;
   --dot-color: rgba(230, 36, 41, 0.12);
   --text-ink: #111114;
+  --text-ink-rgb: 17 17 20;
   --text-ink-soft: #524b47;
+  --text-ink-soft-rgb: 82 75 71;
   --text-accent: #1d4ed8;
   --status-safe: #15803d;
+  --status-safe-rgb: 21 128 61;
   --status-warn: #b45309;
+  --status-warn-rgb: 180 83 9;
   --status-risk: #c81e23;
+  --status-risk-rgb: 200 30 35;
   --web-primary: rgba(24, 24, 27, 0.16);
   --web-thread: rgba(24, 24, 27, 0.2);
   --web-burst: rgba(230, 36, 41, 0.22);
@@ -30,17 +38,25 @@
 .dark {
   /* Dark Mode — True Obsidian Black + Spider-Red + Crisp Glitch Pop (ZERO Navy Blue) */
   --bg-canvas: #060608;
-  --bg-surface: rgba(17, 15, 18, 0.9);
-  --bg-surface-muted: rgba(29, 24, 28, 0.92);
+  --bg-surface: #110f12;
+  --bg-surface-rgb: 17 15 18;
+  --bg-surface-muted: #1d181c;
+  --bg-surface-muted-rgb: 29 24 28;
   --border-ink: #47252b;
-  --shadow-ink: #000000;
+  --border-ink-rgb: 71 37 43;
+  --shadow-ink: #241418;
   --dot-color: rgba(230, 36, 41, 0.17);
   --text-ink: #f7f7f5;
+  --text-ink-rgb: 247 247 245;
   --text-ink-soft: #b8aea9;
+  --text-ink-soft-rgb: 184 174 169;
   --text-accent: #60a5fa;
   --status-safe: #22c55e;
+  --status-safe-rgb: 34 197 94;
   --status-warn: #facc15;
+  --status-warn-rgb: 250 204 21;
   --status-risk: #ff3b40;
+  --status-risk-rgb: 255 59 64;
   --web-primary: rgba(230, 36, 41, 0.36);
   --web-thread: rgba(255, 255, 255, 0.22);
   --web-burst: rgba(230, 36, 41, 0.28);
@@ -59,7 +75,8 @@
     color: var(--text-ink);
     font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     min-height: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
+    scrollbar-gutter: stable;
   }
 
   button,
@@ -196,18 +213,20 @@
   box-shadow: 4px 4px 0px #eab308;
 }
 
-.comic-press {
-  transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
-}
+@layer components {
+  .comic-press {
+    transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+  }
 
-.comic-press:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 5px 5px 0px var(--shadow-ink);
-}
+  @media (hover: hover) {
+    .comic-press:not(:disabled):hover {
+      transform: translate(-1.5px, -1.5px);
+    }
+  }
 
-.comic-press:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px var(--shadow-ink);
+  .comic-press:not(:disabled):active {
+    transform: translate(2px, 2px);
+  }
 }
 
 .safe-pb {

@@ -68,6 +68,8 @@ export function QuickExpenseModal({ open, onClose }) {
             inputMode="decimal"
             step="0.01"
             placeholder="45"
+            autoFocus
+            onWheel={(e) => e.currentTarget.blur()}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className="font-mono tabular-nums"
@@ -91,7 +93,7 @@ export function QuickExpenseModal({ open, onClose }) {
           onChange={(e) => setItemName(e.target.value)}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select
             id="quick-exp-category"
             label="Category"

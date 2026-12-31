@@ -50,7 +50,7 @@ export function AppShell({ activeTab, onChangeTab, children }) {
   const activeNavLabel = NAV_ITEMS.find((n) => n.id === activeTab)?.label || 'Bench';
 
   return (
-    <div className="relative min-h-screen text-ink">
+    <div className="relative min-h-[100dvh] text-ink">
       <SpiderBackdrop />
       <a
         href="#main-content"
@@ -72,9 +72,9 @@ export function AppShell({ activeTab, onChangeTab, children }) {
         </div>
       ) : null}
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-[1440px]">
-        {/* Desktop Neo-Brutalist Left Rail */}
-        <aside className="hidden w-60 shrink-0 flex-col border-r-2 border-border bg-surface/90 backdrop-blur-md px-3.5 py-5 lg:flex">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[1440px] 2xl:border-x-2 2xl:border-border/50">
+        {/* Desktop Neo-Brutalist Left Rail (sticky viewport-locked) */}
+        <aside className="hidden w-60 shrink-0 flex-col border-r-2 border-border bg-surface/95 backdrop-blur-md px-3.5 py-5 lg:sticky lg:top-0 lg:flex lg:h-[100dvh] lg:self-start lg:overflow-y-auto">
           <div className="mb-6 flex items-center gap-3 px-1">
             <img src="/spider-eyes.jpg" alt="" width="36" height="36" className="h-9 w-9 rounded-xl border-2 border-[#FF2A85] object-cover shadow-[2px_2px_0_#FF2A85]" />
             <div>
@@ -95,10 +95,10 @@ export function AppShell({ activeTab, onChangeTab, children }) {
                   type="button"
                   onClick={() => onChangeTab(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl border-2 px-3 text-sm font-bold comic-press ${
+                  className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl border-2 px-3 text-sm font-bold transition-colors ${
                     active
                       ? 'border-[#0A0A0C] bg-[#E62429] text-white shadow-comic-sm'
-                      : 'border-transparent text-ink-soft hover:border-border hover:bg-surface-muted hover:text-ink hover:shadow-none'
+                      : 'border-transparent text-ink-soft hover:border-border hover:bg-surface-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -143,92 +143,97 @@ export function AppShell({ activeTab, onChangeTab, children }) {
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-border bg-surface/80 px-4 py-2.5 backdrop-blur-md lg:px-7">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex items-center gap-2 lg:hidden">
-                <img src="/spider-eyes.jpg" alt="" width="28" height="28" className="h-7 w-7 rounded-lg border-2 border-[#FF2A85] object-cover" />
+          <div className="sticky top-0 z-30 border-b-2 border-border bg-surface/95 backdrop-blur-md">
+            <header className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-7">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex items-center shrink-0 lg:hidden">
+                  <img src="/spider-eyes.jpg" alt="" width="28" height="28" className="h-7 w-7 rounded-lg border-2 border-[#FF2A85] object-cover" />
+                </div>
+                <span className="truncate text-sm font-bold tracking-tight text-ink lg:text-base">
+                  {activeNavLabel}
+                </span>
               </div>
-              <span className="truncate text-sm font-bold tracking-tight text-ink lg:text-base">
-                {activeNavLabel}
-              </span>
-            </div>
 
-            <div className="flex items-center gap-2">
-              {timerStatus.running && !timerOpen ? (
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                {timerStatus.running && !timerOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => setTimerOpen(true)}
+                    aria-label="Focus timer running — open"
+                    className="inline-flex h-10 items-center gap-1 rounded-lg border-2 border-[#0A0A0C] bg-[#E62429] px-2 font-mono text-xs font-bold text-white shadow-comic-sm comic-press tabular-nums"
+                  >
+                    <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+                    {timerStatus.mm}:{timerStatus.ss}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTimerOpen(true)}
+                    aria-label="Open focus timer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border bg-surface text-accent shadow-comic-sm comic-press lg:hidden"
+                  >
+                    <Timer className="h-4 w-4" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setTimerOpen(true)}
-                  aria-label="Focus timer running — open"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-[#0A0A0C] bg-[#E62429] px-2.5 font-mono text-xs font-bold text-white shadow-comic-sm comic-press tabular-nums"
+                  onClick={() => setResetOpen(true)}
+                  aria-label="Open nightly reset"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border bg-surface text-warn shadow-comic-sm comic-press lg:hidden"
                 >
-                  <Timer className="h-3.5 w-3.5" aria-hidden="true" />
-                  {timerStatus.mm}:{timerStatus.ss}
+                  <MoonStar className="h-4 w-4" />
                 </button>
-              ) : (
+
+                <SyncBadge
+                  isDemoMode={isDemoMode}
+                  authExpired={authExpired}
+                  pendingCount={pendingCount}
+                  syncState={syncState}
+                  onClick={syncNow}
+                />
+
                 <button
                   type="button"
-                  onClick={() => setTimerOpen(true)}
-                  aria-label="Open focus timer"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface text-accent shadow-comic-sm comic-press lg:hidden"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border bg-surface text-ink-soft shadow-comic-sm comic-press hover:text-ink"
                 >
-                  <Timer className="h-4 w-4" />
+                  {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
-              )}
+              </div>
+            </header>
+
+            {/* Compact mobile secondary tabs pill bar for Attendance + Tasks */}
+            <div className="flex items-center gap-2 border-t border-border/60 px-3 py-2 sm:px-4 lg:hidden">
               <button
                 type="button"
-                onClick={() => setResetOpen(true)}
-                aria-label="Open nightly reset"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface text-warn shadow-comic-sm comic-press lg:hidden"
+                onClick={() => onChangeTab('attendance')}
+                className={`min-h-[40px] rounded-lg border-2 px-3.5 text-xs font-bold ${
+                  activeTab === 'attendance'
+                    ? 'border-[#0A0A0C] bg-[#E62429] text-white'
+                    : 'border-border bg-surface-muted text-ink-soft'
+                }`}
               >
-                <MoonStar className="h-4 w-4" />
+                85% Shield
               </button>
-
-              <SyncBadge
-                isDemoMode={isDemoMode}
-                authExpired={authExpired}
-                pendingCount={pendingCount}
-                syncState={syncState}
-                onClick={syncNow}
-              />
-
               <button
                 type="button"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface text-ink-soft shadow-comic-sm comic-press hover:text-ink"
+                onClick={() => onChangeTab('tasks')}
+                className={`min-h-[40px] rounded-lg border-2 px-3.5 text-xs font-bold ${
+                  activeTab === 'tasks'
+                    ? 'border-[#0A0A0C] bg-[#2563EB] text-white'
+                    : 'border-border bg-surface-muted text-ink-soft'
+                }`}
               >
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                Missions
               </button>
             </div>
-          </header>
-
-          {/* Compact mobile secondary tabs pill bar for Attendance + Tasks */}
-          <div className="sticky top-[58px] z-20 flex items-center gap-2 border-b border-border bg-surface/95 px-4 py-2 backdrop-blur-md lg:hidden">
-            <button
-              type="button"
-              onClick={() => onChangeTab('attendance')}
-              className={`min-h-[38px] rounded-lg border-2 px-3 text-xs font-bold ${
-                activeTab === 'attendance'
-                  ? 'border-[#0A0A0C] bg-[#E62429] text-white'
-                  : 'border-border bg-surface-muted text-ink-soft'
-              }`}
-            >
-              85% Shield
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeTab('tasks')}
-              className={`min-h-[38px] rounded-lg border-2 px-3 text-xs font-bold ${
-                activeTab === 'tasks'
-                  ? 'border-[#0A0A0C] bg-[#2563EB] text-white'
-                  : 'border-border bg-surface-muted text-ink-soft'
-              }`}
-            >
-              Missions
-            </button>
           </div>
 
-          <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 lg:px-7 lg:pb-12">
+          <main
+            id="main-content"
+            className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] lg:px-7 lg:pb-12"
+          >
             {children}
           </main>
         </div>
@@ -239,7 +244,7 @@ export function AppShell({ activeTab, onChangeTab, children }) {
         type="button"
         onClick={() => setQuickAddOpen(true)}
         aria-label="Log expense"
-        className="fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-1 rounded-2xl border-2 border-[#0A0A0C] bg-[#E62429] px-4 font-mono text-sm font-bold text-white shadow-comic comic-press lg:hidden"
+        className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 items-center gap-1 rounded-2xl border-2 border-[#0A0A0C] bg-[#E62429] px-4 font-mono text-sm font-bold text-white shadow-comic comic-press lg:hidden"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span>₹</span>
@@ -248,7 +253,7 @@ export function AppShell({ activeTab, onChangeTab, children }) {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t-2 border-border bg-surface safe-pb lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t-2 border-border bg-surface/95 backdrop-blur-md safe-pb lg:hidden"
       >
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;

@@ -291,7 +291,7 @@ export default function SettingsPage() {
           </p>
         </div>
 
-        <form onSubmit={handleAddSubject} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[120px_1fr_72px_72px_100px_auto] lg:items-end">
+        <form onSubmit={handleAddSubject} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[130px_1fr_84px_84px_116px_auto] xl:items-end">
           <Input
             id="sub-code"
             label="Code"
@@ -311,6 +311,7 @@ export default function SettingsPage() {
             id="sub-sem"
             label="Sem"
             type="number"
+            inputMode="numeric"
             min="1"
             max="8"
             value={subSem}
@@ -321,6 +322,7 @@ export default function SettingsPage() {
             id="sub-credits"
             label="Credits"
             type="number"
+            inputMode="numeric"
             min="0"
             max="12"
             value={subCredits}
@@ -343,19 +345,19 @@ export default function SettingsPage() {
 
         <ul className="divide-y divide-border border-t border-border">
           {data.subjects.map((s) => (
-            <li key={s.clientId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <div className={`min-w-0 ${s.isActive === false ? 'opacity-50' : ''}`}>
+            <li key={s.clientId} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className={`min-w-0 flex-1 ${s.isActive === false ? 'opacity-50' : ''}`}>
                 <span className="font-mono text-xs text-accent">{s.code}</span>{' '}
-                <span className="text-ink">{s.name}</span>{' '}
+                <span className="text-ink break-words">{s.name}</span>{' '}
                 <span className="text-xs text-ink-soft">
                   · Sem {s.semester} · {s.credits} cr
                 </span>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => openOpeningEditor(s)}
-                  className="min-h-[34px] rounded-lg border border-border bg-surface-muted px-2.5 font-mono text-[11px] font-semibold text-ink-soft hover:text-ink tabular-nums"
+                  className="min-h-[40px] rounded-lg border border-border bg-surface-muted px-3 font-mono text-xs font-semibold text-ink-soft hover:text-ink tabular-nums"
                   title="Edit opening attendance counts"
                 >
                   {s.openingPresent || 0}/{s.openingTotal || 0}
@@ -363,7 +365,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => upsertRecord('subjects', { ...s, isActive: s.isActive === false })}
-                  className="min-h-[34px] rounded-lg border border-border bg-surface-muted px-2.5 text-xs font-semibold text-ink-soft hover:text-ink"
+                  className="min-h-[40px] rounded-lg border border-border bg-surface-muted px-3 text-xs font-semibold text-ink-soft hover:text-ink"
                 >
                   {s.isActive === false ? 'Restore' : 'Archive'}
                 </button>
@@ -371,7 +373,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => deleteRecord('subjects', s.clientId)}
                   aria-label={`Delete subject ${s.code}`}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk"
+                  className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:bg-risk/15 hover:text-risk sm:ml-2"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

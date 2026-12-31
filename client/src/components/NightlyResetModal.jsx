@@ -104,7 +104,7 @@ export function NightlyResetModal({ open, onClose }) {
             value={brainDumpNote}
             onChange={(e) => setBrainDumpNote(e.target.value)}
             placeholder="Bring COA record, ask friend for notes, IEEE mail…"
-            className="w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-sm text-ink placeholder:text-ink-soft/65"
+            className="w-full rounded-xl border-2 border-border bg-surface-muted px-3 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-soft/65"
           />
         </label>
 

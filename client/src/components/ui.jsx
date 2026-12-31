@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export function Button({
@@ -99,32 +100,33 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' })
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/75 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto overscroll-contain rounded-t-2xl border-2 border-border bg-surface shadow-comic-lg sm:rounded-2xl safe-pb`}
+        className={`w-full ${maxWidth} max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-2 border-border bg-surface shadow-comic-lg sm:rounded-2xl safe-pb`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b-2 border-border bg-surface-muted/70 px-5 py-3.5">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-border bg-surface px-5 py-3.5">
           <h2 className="text-base font-bold text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface text-ink-soft hover:text-ink"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-border bg-surface-muted text-ink-soft hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 pb-7">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

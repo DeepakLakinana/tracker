@@ -3,16 +3,13 @@ import {
   AlertCircle,
   Check,
   Circle,
-  Code2,
   Flame,
   Plus,
-  Shield,
   Trash2,
   Zap,
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { computeBudgetStats, formatPaise, parseRupeesToPaise } from '../utils/money.js';
-import { computeAttendanceStats } from '../utils/studyMath.js';
 import { formatMonthLabel, formatShortDate, getCountdownLabel } from '../utils/istDate.js';
 import { Button, Input, Modal, Select, Tag } from '../components/ui.jsx';
 import { ActivityHeatmap } from '../components/ActivityHeatmap.jsx';
@@ -29,7 +26,7 @@ const LEVEL_TITLES = [
 ];
 
 export default function HomePage({ onNavigate }) {
-  const { data, settings, todayIST, upsertRecord, deleteRecord, updateSettings } = useAppData();
+  const { data, settings, todayIST, upsertRecord, deleteRecord } = useAppData();
   const [dumpText, setDumpText] = useState('');
   const [dumpMsg, setDumpMsg] = useState('');
   const [topText, setTopText] = useState('');
@@ -66,28 +63,15 @@ export default function HomePage({ onNavigate }) {
     return { xp, level, xpInLevel, title, revised, dsaSolved, tasksDone };
   }, [data]);
 
-  const dsaDueCount = useMemo(
+  const tasksLeftToday = useMemo(
     () =>
-      (data.dsaProblemLogs || []).filter(
-        (l) => !l.retired && l.nextReviewDate && l.nextReviewDate <= todayIST
+      (data.tasks || []).filter(
+        (t) =>
+          !t.completedAt &&
+          (t.list === 'today' || (t.isTopThree && t.topThreeDate === todayIST))
       ).length,
-    [data.dsaProblemLogs, todayIST]
+    [data.tasks, todayIST]
   );
-
-  const attendanceOverall = useMemo(() => {
-    const subjects = (data.subjects || []).filter((s) => s.isActive !== false);
-    let openP = 0;
-    let openT = 0;
-    for (const s of subjects) {
-      openP += Math.max(0, Math.trunc(Number(s.openingPresent) || 0));
-      openT += Math.max(Math.trunc(Number(s.openingPresent) || 0), Math.trunc(Number(s.openingTotal) || 0));
-    }
-    return computeAttendanceStats({
-      openingPresent: openP,
-      openingTotal: openT,
-      logs: data.attendanceLogs || [],
-    });
-  }, [data.subjects, data.attendanceLogs]);
 
   const topThree = useMemo(
     () =>
@@ -154,14 +138,6 @@ export default function HomePage({ onNavigate }) {
   const subjectById = useMemo(
     () => new Map((data.subjects || []).map((s) => [s.clientId, s])),
     [data.subjects]
-  );
-
-  const openOwesToMePaise = useMemo(
-    () =>
-      (data.owes || [])
-        .filter((o) => o.direction === 'owed_to_me' && o.status !== 'settled')
-        .reduce((sum, o) => sum + o.amountPaise, 0),
-    [data.owes]
   );
 
   const handleQuickExpense = (e) => {
@@ -236,9 +212,6 @@ export default function HomePage({ onNavigate }) {
     });
   };
 
-  const isOverToday = budget.leftTodayPaise < 0;
-  const totalUnits = (data.subjectUnits || []).length;
-
   return (
     <div className="space-y-6">
       {/* Hero Character / Command Card (Spider-Verse Glitch) */}
@@ -250,33 +223,9 @@ export default function HomePage({ onNavigate }) {
                 <Zap className="h-3 w-3" aria-hidden="true" />
                 LVL {rpg.level} · {rpg.title}
               </Tag>
-              <div
-                className="inline-flex rounded-lg border-2 border-border bg-surface-muted p-0.5"
-                role="group"
-                aria-label="Study mode"
-              >
-                <button
-                  type="button"
-                  onClick={() => settings.mode !== 'exam' && updateSettings({ mode: 'exam' })}
-                  className={`min-h-[28px] rounded-md px-2.5 font-mono text-[11px] font-bold transition-colors ${
-                    settings.mode === 'exam' ? 'bg-[#2563EB] text-white' : 'text-ink-soft hover:text-ink'
-                  }`}
-                >
-                  Exams
-                </button>
-                <button
-                  type="button"
-                  onClick={() => settings.mode !== 'semester' && updateSettings({ mode: 'semester' })}
-                  className={`min-h-[28px] rounded-md px-2.5 font-mono text-[11px] font-bold transition-colors ${
-                    settings.mode === 'semester' ? 'bg-[#E62429] text-white' : 'text-ink-soft hover:text-ink'
-                  }`}
-                >
-                  Patrol
-                </button>
-              </div>
             </div>
             <h1 className="spider-title-pop text-3xl font-bold leading-tight text-ink sm:text-4xl">
-              {settings.mode === 'exam' ? 'Lock in for 3rd Sem.' : 'Stay sharp, swing daily.'}
+              Lock in for 3rd Sem.
             </h1>
             <p className="text-sm text-ink-soft">
               {formatShortDate(todayIST)} · {formatMonthLabel(budget.currentMonth)} · {budget.daysLeftIncludingToday}d left in budget cycle.
@@ -297,7 +246,7 @@ export default function HomePage({ onNavigate }) {
             </div>
           </div>
 
-          {/* Right Quick Loot Numbers */}
+          {/* Right Quick Daily Numbers */}
           <div className="grid grid-cols-2 gap-3 shrink-0 sm:w-64">
             <button
               type="button"
@@ -305,94 +254,25 @@ export default function HomePage({ onNavigate }) {
               className="rounded-xl border-2 border-[#0A0A0C] bg-surface-muted p-3 text-left comic-press"
             >
               <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">
-                {isOverToday ? 'Over today' : 'Left today'}
+                Spent today
               </p>
-              <p className={`mt-0.5 font-mono text-lg font-bold tabular-nums ${isOverToday ? 'text-risk' : 'text-safe'}`}>
-                {isOverToday ? formatPaise(Math.abs(budget.leftTodayPaise)) : formatPaise(budget.leftTodayPaise)}
+              <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">
+                {formatPaise(budget.spentTodayPaise)}
               </p>
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('dsa')}
+              onClick={() => onNavigate('tasks')}
               className="rounded-xl border-2 border-[#0A0A0C] bg-surface-muted p-3 text-left comic-press"
             >
-              <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">DSA reviews</p>
-              <p className={`mt-0.5 font-mono text-lg font-bold tabular-nums ${dsaDueCount > 0 ? 'text-warn' : 'text-accent'}`}>
-                {dsaDueCount} due
+              <p className="font-mono text-[10px] font-bold uppercase text-ink-soft">Tasks left</p>
+              <p className={`mt-0.5 font-mono text-lg font-bold tabular-nums ${tasksLeftToday > 0 ? 'text-warn' : 'text-safe'}`}>
+                {tasksLeftToday}
               </p>
             </button>
           </div>
         </div>
       </section>
-
-      {/* 4 Punchy RPG Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <button
-          type="button"
-          onClick={openAddDeadline}
-          className="comic-card-blue p-4 text-left comic-press"
-        >
-          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft">Deadlines</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-accent">
-            {urgentDeadlines.length}
-          </p>
-          <p className="mt-1 text-xs text-ink-soft">Tap to add</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('dsa')}
-          className="comic-card-gold p-4 text-left comic-press"
-        >
-          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft flex items-center gap-1">
-            <Code2 className="h-3.5 w-3.5 text-warn" aria-hidden="true" />
-            DSA Loot
-          </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-warn">
-            {rpg.dsaSolved}
-          </p>
-          <p className="mt-1 text-xs text-ink-soft">Pinned: OOPs</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('attendance')}
-          className={`${attendanceOverall.status === 'risk' ? 'comic-card-red' : 'comic-card'} p-4 text-left comic-press`}
-        >
-          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft flex items-center gap-1">
-            <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-            85% Shield
-          </p>
-          <p
-            className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
-              attendanceOverall.status === 'risk'
-                ? 'text-risk'
-                : attendanceOverall.status === 'warn'
-                  ? 'text-warn'
-                  : 'text-safe'
-            }`}
-          >
-            {attendanceOverall.total === 0 ? '—' : `${attendanceOverall.confirmedPct.toFixed(1)}%`}
-          </p>
-          <p className="mt-1 text-xs text-ink-soft">
-            {attendanceOverall.pendingOdCount > 0
-              ? `${attendanceOverall.pendingOdCount} IEEE claim${attendanceOverall.pendingOdCount === 1 ? '' : 's'} pending`
-              : 'Confirmed'}
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('expenses')}
-          className="comic-card p-4 text-left comic-press"
-        >
-          <p className="font-mono text-[11px] font-bold uppercase text-ink-soft">Owed to me</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
-            {formatPaise(openOwesToMePaise)}
-          </p>
-          <p className="mt-1 text-xs text-ink-soft">IEEE + Roommate</p>
-        </button>
-      </div>
 
       {/* Main Split Grid */}
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">

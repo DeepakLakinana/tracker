@@ -14,10 +14,14 @@ import {
 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { APNA_COLLEGE_DSA_MODULES } from '../data/apnaCollegeDsa.js';
-import { APNA_COLLEGE_DAILY_PLAN, DAILY_PLAN_PHASES } from '../data/apnaCollegeDailyPlan.js';
+import {
+  APNA_COLLEGE_DAILY_PLAN,
+  DAILY_PLAN_PHASES,
+  computeExamAwareSchedule,
+} from '../data/apnaCollegeDailyPlan.js';
 import { LEETCODE_MAP } from '../data/leetcodeMap.js';
 import { computeNextReview, SR_INTERVALS_DAYS } from '../utils/studyMath.js';
-import { addDaysDateOnly, formatShortDate } from '../utils/istDate.js';
+import { addDaysDateOnly, diffDaysDateOnly, formatShortDate } from '../utils/istDate.js';
 import { Button, Input, Modal, Select, Tag } from '../components/ui.jsx';
 
 const MISTAKE_TAGS = ['Wrong Pattern', 'Edge Case', 'TLE', 'Bug'];
@@ -37,8 +41,19 @@ export default function DsaPage() {
     } catch {
       // ignore storage errors
     }
-    return addDaysDateOnly(todayIST, 1);
-  }, [settings?.dsaPlanStartDate, todayIST]);
+    return '2027-01-01';
+  }, [settings?.dsaPlanStartDate]);
+
+  const scheduleByDay = useMemo(
+    () =>
+      computeExamAwareSchedule(
+        APNA_COLLEGE_DAILY_PLAN,
+        planStartDate,
+        addDaysDateOnly,
+        diffDaysDateOnly
+      ),
+    [planStartDate]
+  );
   const updatePlanStartDate = (nextDate) => {
     if (!nextDate) return;
     updateSettings({ dsaPlanStartDate: nextDate });
@@ -415,7 +430,7 @@ export default function DsaPage() {
                 onClick={() => {
                   setPhaseFilter('All');
                   const todayIdx = APNA_COLLEGE_DAILY_PLAN.findIndex(
-                    (d) => addDaysDateOnly(planStartDate, d.day - 1) === todayIST
+                    (d) => scheduleByDay.get(d.day)?.date === todayIST
                   );
                   const targetDay = todayIdx >= 0 ? APNA_COLLEGE_DAILY_PLAN[todayIdx].day : currentDayItem.day;
                   setTimeout(() => {
@@ -432,11 +447,28 @@ export default function DsaPage() {
             </div>
           </div>
 
+          <p className="rounded-xl border border-border bg-surface-muted/70 px-3.5 py-2 text-xs text-ink-soft">
+            <span className="font-bold text-ink">Sustainable pace:</span> exam days + 2 days before auto-skipped
+            (<span className="font-mono">Jan 4, 5, 6, 11, 13, 19, 21, 27</span>), and after exams{' '}
+            <span className="font-semibold text-accent">Wed &amp; Sun are rest/buffer days</span>{' '}
+            (finishes ~mid-March).
+            {planStartDate !== '2027-01-01' ? (
+              <button
+                type="button"
+                onClick={() => updatePlanStartDate('2027-01-01')}
+                className="ml-2 font-bold text-accent underline"
+              >
+                Set start to Jan 1
+              </button>
+            ) : null}
+          </p>
+
           <div className="space-y-3">
             {visibleDays.map((item) => {
               const { flags, complete } = getDayFlags(item.day);
               const isNext = item.day === currentDayItem.day && !complete;
-              const scheduledDate = addDaysDateOnly(planStartDate, item.day - 1);
+              const slot = scheduleByDay.get(item.day);
+              const scheduledDate = slot?.date || addDaysDateOnly(planStartDate, item.day - 1);
               const isTodayDate = scheduledDate === todayIST;
               const isCollapsed = complete && !expandedDoneDays[item.day];
 
@@ -448,6 +480,15 @@ export default function DsaPage() {
                     isTodayDate ? 'comic-card-gold' : isNext ? 'comic-card-gold' : complete ? 'comic-card-blue opacity-85' : 'comic-card'
                   }`}
                 >
+                  {slot?.gapRecapTitle && !isCollapsed ? (
+                    <div className="rounded-xl border-2 border-[#EAB308] bg-surface-muted px-3 py-2 text-xs text-ink">
+                      <span className="font-mono font-bold text-warn">
+                        {slot.gapDays}-day exam break
+                      </span>{' '}
+                      — take 15 min to quickly revise your notes from{' '}
+                      <span className="font-bold">{slot.gapRecapTitle}</span> before starting today.
+                    </div>
+                  ) : null}
                   {/* Day Header */}
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <button

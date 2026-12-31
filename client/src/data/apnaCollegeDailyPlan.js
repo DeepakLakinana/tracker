@@ -571,3 +571,66 @@ export const DAILY_PLAN_PHASES = [
   'Trees & Heaps',
   'Graphs & DP',
 ];
+
+/**
+ * January 2027 exam dates. Each exam blocks the exam day AND the 2 days prior.
+ */
+export const EXAM_DATES_JAN_2027 = [
+  '2027-01-04',
+  '2027-01-05',
+  '2027-01-06',
+  '2027-01-11',
+  '2027-01-13',
+  '2027-01-19',
+  '2027-01-21',
+  '2027-01-27',
+];
+
+function buildBlockedDatesSet(examDates, addDaysFn) {
+  const blocked = new Set();
+  for (const exam of examDates) {
+    blocked.add(addDaysFn(exam, -2));
+    blocked.add(addDaysFn(exam, -1));
+    blocked.add(exam);
+  }
+  return blocked;
+}
+
+/**
+ * Maps each roadmap day to a real calendar date:
+ * 1) Skips every January 2027 exam day AND the 2 days prior.
+ * 2) After exams (Jan 28+), skips Wednesdays & Sundays as built-in rest/buffer days
+ *    so the 37-day plan spreads sustainably to ~mid-March with zero burnout.
+ * 3) Adds `gapDays` & `gapRecapTitle` whenever there was a >= 3 day break before a session.
+ */
+export function computeExamAwareSchedule(plan, startDate, addDaysFn, diffDaysFn) {
+  const blocked = buildBlockedDatesSet(EXAM_DATES_JAN_2027, addDaysFn);
+  const scheduleByDay = new Map();
+  let cursor = startDate;
+  let prevDate = null;
+  let prevTitle = null;
+
+  const isRestDayAfterExams = (dateStr) => {
+    if (dateStr < '2027-01-28') return false;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d, 6, 0, 0)).getUTCDay(); // 0=Sun, 3=Wed
+    return dow === 0 || dow === 3;
+  };
+
+  for (const item of plan) {
+    while (blocked.has(cursor) || isRestDayAfterExams(cursor)) {
+      cursor = addDaysFn(cursor, 1);
+    }
+    const gapDays = prevDate ? diffDaysFn(prevDate, cursor) - 1 : 0;
+    scheduleByDay.set(item.day, {
+      date: cursor,
+      gapDays,
+      gapRecapTitle: gapDays >= 3 ? prevTitle : null,
+    });
+    prevDate = cursor;
+    prevTitle = item.title;
+    cursor = addDaysFn(cursor, 1);
+  }
+
+  return scheduleByDay;
+}

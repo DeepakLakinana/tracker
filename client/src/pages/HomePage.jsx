@@ -259,11 +259,11 @@ export default function HomePage({ onNavigate }) {
       </section>
 
       {/* 2 Big Hero Daily Cards (same bold style as previous stat cards, full width!) */}
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => onNavigate('expenses')}
-          className="comic-card-blue p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
+          className="comic-card-blue min-w-0 p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
         >
           <p className="flex items-center gap-1.5 font-mono text-[11px] sm:text-xs font-bold uppercase text-accent">
             <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -278,7 +278,7 @@ export default function HomePage({ onNavigate }) {
         <button
           type="button"
           onClick={() => onNavigate('tasks')}
-          className="comic-card-gold p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
+          className="comic-card-gold min-w-0 p-4 sm:p-6 text-left comic-press flex flex-col justify-between gap-1.5"
         >
           <p className="flex items-center gap-1.5 font-mono text-[11px] sm:text-xs font-bold uppercase text-warn">
             <CheckSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -295,9 +295,9 @@ export default function HomePage({ onNavigate }) {
 
       {/* Main Split Grid */}
       <div className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* Today's Top 3 Boss Quests */}
-          <section className="comic-card p-5 space-y-4">
+          <section className="comic-card min-w-0 p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 <Flame className="h-4 w-4 text-spidey-red" aria-hidden="true" />
@@ -367,8 +367,8 @@ export default function HomePage({ onNavigate }) {
         </div>
 
         {/* Right Side: Deadlines + Brain Dump */}
-        <div className="space-y-5">
-          <section className="comic-card p-5 space-y-3">
+        <div className="min-w-0 space-y-5">
+          <section className="comic-card min-w-0 p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-ink">
                 <AlertCircle className="h-4 w-4 text-spidey-red" aria-hidden="true" />
@@ -438,7 +438,7 @@ export default function HomePage({ onNavigate }) {
             )}
           </section>
 
-          <section className="comic-card-gold p-5 space-y-3">
+          <section className="comic-card-gold min-w-0 p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wide text-ink">
                 Quick Log Expense
@@ -504,7 +504,7 @@ export default function HomePage({ onNavigate }) {
             </form>
           </section>
 
-          <section className="comic-card-blue p-5 space-y-3">
+          <section className="comic-card-blue min-w-0 p-4 sm:p-5 space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wide text-ink">
               Quick Brain Dump
             </h2>
@@ -518,7 +518,7 @@ export default function HomePage({ onNavigate }) {
                 onChange={(e) => setDumpText(e.target.value)}
                 placeholder="Ask Rohit for DBMS notes…"
                 aria-label="Quick brain dump"
-                className="min-h-[42px] w-full rounded-xl border-2 border-border bg-surface-muted px-3 text-sm font-medium text-ink placeholder:text-ink-soft/65"
+                className="min-h-[42px] w-full min-w-0 rounded-xl border-2 border-border bg-surface-muted px-3 text-base sm:text-sm font-medium text-ink placeholder:text-ink-soft/65"
               />
               <Button type="submit" variant="red" className="w-full">
                 Drop in Inbox

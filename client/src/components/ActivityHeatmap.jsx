@@ -95,10 +95,10 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
   };
 
   return (
-    <section aria-label={title} className="comic-card p-4 sm:p-5 space-y-3">
+    <section aria-label={title} className="comic-card min-w-0 p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink">{title}</h2>
-        <div className="flex flex-wrap gap-3 font-mono text-xs tabular-nums">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
           <span className="text-warn font-bold">🔥 {streak}d streak</span>
           <span className="text-ink-soft">{activeDays} active days</span>
           <span className="text-safe font-semibold">
@@ -107,9 +107,9 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
         </div>
       </div>
 
-      <div className="overflow-x-auto p-1">
+      <div className="p-0.5">
         <div
-          className="grid grid-flow-col grid-rows-7 gap-1.5 sm:gap-2 w-max"
+          className="grid w-full max-w-[420px] grid-flow-col grid-cols-12 grid-rows-7 gap-1 sm:gap-1.5"
           role="img"
           aria-label={`${totalDone} of ${totalScheduled} scheduled tasks completed over the past 12 weeks`}
         >
@@ -121,7 +121,7 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
               onMouseEnter={() => setSelectedDate(cell.date)}
               title={tooltipFor(cell)}
               aria-label={tooltipFor(cell)}
-              className={`h-6 w-6 sm:h-7 sm:w-7 xl:h-8 xl:w-8 rounded-[5px] border transition-transform hover:scale-110 ${cellColor(cell.done, cell.total)} ${
+              className={`aspect-square w-full rounded-[4px] border transition-transform hover:scale-110 ${cellColor(cell.done, cell.total)} ${
                 selectedDate === cell.date ? 'ring-2 ring-ink ring-offset-1 ring-offset-surface' : ''
               }`}
             />
@@ -136,7 +136,7 @@ export function ActivityHeatmap({ data, todayIST, title = '12-week grind map' })
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-ink-soft">
         <span>12 weeks ago</span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="inline-flex items-center gap-1">
             <span className="h-3 w-3 rounded-[3px] border border-border/60 bg-surface-muted" />
             None
